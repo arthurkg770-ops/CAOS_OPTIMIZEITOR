@@ -1,0 +1,569 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CAOS OPTIMIZEITOR</title>
+
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&display=swap" rel="stylesheet">
+
+  <style>
+    *{
+      margin:0;
+      padding:0;
+      box-sizing:border-box;
+      font-family:'Orbitron',sans-serif;
+    }
+
+    body{
+      background:#030303;
+      color:white;
+      overflow-x:hidden;
+      min-height:100vh;
+    }
+
+    body::before{
+      content:"";
+      position:fixed;
+      width:100%;
+      height:100%;
+      background:
+      radial-gradient(circle at top,#8b0000 0%,transparent 35%),
+      radial-gradient(circle at bottom,#2b0000 0%,transparent 35%);
+      opacity:0.6;
+      z-index:-2;
+    }
+
+    .grid{
+      position:fixed;
+      inset:0;
+      background-image:
+      linear-gradient(rgba(255,0,0,0.08) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255,0,0,0.08) 1px, transparent 1px);
+      background-size:40px 40px;
+      z-index:-1;
+      mask-image:linear-gradient(to bottom,rgba(0,0,0,1),rgba(0,0,0,0.2));
+    }
+
+    .container{
+      width:100%;
+      min-height:100vh;
+      display:flex;
+      justify-content:center;
+      align-items:center;
+      padding:40px 20px;
+    }
+
+    .panel{
+      width:100%;
+      max-width:1250px;
+      background:rgba(10,10,10,0.95);
+      border:1px solid rgba(255,0,0,0.35);
+      border-radius:35px;
+      overflow:hidden;
+      box-shadow:
+      0 0 60px rgba(255,0,0,0.25),
+      inset 0 0 40px rgba(255,0,0,0.05);
+      backdrop-filter:blur(10px);
+      animation:show 1s ease;
+    }
+
+    @keyframes show{
+      from{
+        opacity:0;
+        transform:translateY(40px) scale(0.98);
+      }
+      to{
+        opacity:1;
+        transform:translateY(0px) scale(1);
+      }
+    }
+
+    .hero{
+      padding:70px 60px 40px;
+      position:relative;
+      overflow:hidden;
+    }
+
+    .hero::before{
+      content:"";
+      position:absolute;
+      width:450px;
+      height:450px;
+      background:red;
+      filter:blur(180px);
+      opacity:0.15;
+      top:-150px;
+      right:-100px;
+    }
+
+    .topbar{
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      gap:20px;
+      margin-bottom:60px;
+      flex-wrap:wrap;
+    }
+
+    .brand{
+      display:flex;
+      align-items:center;
+      gap:20px;
+    }
+
+    .logoBox{
+      width:75px;
+      height:75px;
+      border-radius:20px;
+      background:linear-gradient(145deg,#ff0000,#5e0000);
+      display:flex;
+      justify-content:center;
+      align-items:center;
+      font-size:35px;
+      box-shadow:0 0 35px rgba(255,0,0,0.5);
+    }
+
+    .title h1{
+      font-size:55px;
+      color:#ff1b1b;
+      text-shadow:0 0 25px rgba(255,0,0,0.6);
+      font-weight:900;
+    }
+
+    .title p{
+      color:#8a8a8a;
+      margin-top:10px;
+      font-size:15px;
+      letter-spacing:2px;
+    }
+
+    .online{
+      border:1px solid rgba(255,0,0,0.3);
+      padding:15px 25px;
+      border-radius:15px;
+      background:#111;
+      color:#ff4d4d;
+      box-shadow:0 0 20px rgba(255,0,0,0.15);
+    }
+
+    .heroGrid{
+      display:grid;
+      grid-template-columns:1.2fr 0.8fr;
+      gap:40px;
+      align-items:center;
+    }
+
+    .heroText h2{
+      font-size:60px;
+      line-height:1.1;
+      margin-bottom:25px;
+      font-weight:900;
+    }
+
+    .heroText span{
+      color:#ff1b1b;
+      text-shadow:0 0 25px rgba(255,0,0,0.5);
+    }
+
+    .heroText p{
+      color:#bdbdbd;
+      font-size:18px;
+      line-height:1.8;
+      max-width:700px;
+    }
+
+    .buttons{
+      display:flex;
+      gap:20px;
+      margin-top:40px;
+      flex-wrap:wrap;
+    }
+
+    .btn{
+      padding:20px 40px;
+      border-radius:18px;
+      border:none;
+      cursor:pointer;
+      font-size:17px;
+      font-weight:700;
+      transition:0.3s;
+      text-decoration:none;
+    }
+
+    .downloadBtn{
+      background:linear-gradient(145deg,#ff0000,#7a0000);
+      color:white;
+      box-shadow:0 0 30px rgba(255,0,0,0.5);
+    }
+
+    .downloadBtn:hover{
+      transform:translateY(-5px) scale(1.03);
+      box-shadow:0 0 50px rgba(255,0,0,0.7);
+    }
+
+    .discordBtn{
+      background:#111;
+      border:1px solid rgba(255,255,255,0.1);
+      color:white;
+    }
+
+    .discordBtn:hover{
+      border-color:red;
+      transform:translateY(-5px);
+    }
+
+    .stats{
+      display:grid;
+      grid-template-columns:repeat(2,1fr);
+      gap:20px;
+    }
+
+    .stat{
+      background:#0d0d0d;
+      border:1px solid rgba(255,0,0,0.18);
+      border-radius:25px;
+      padding:30px;
+      text-align:center;
+      transition:0.3s;
+    }
+
+    .stat:hover{
+      transform:translateY(-6px);
+      border-color:red;
+      box-shadow:0 0 30px rgba(255,0,0,0.2);
+    }
+
+    .stat h3{
+      color:#ff1b1b;
+      font-size:40px;
+      margin-bottom:10px;
+    }
+
+    .stat p{
+      color:#8f8f8f;
+      font-size:14px;
+    }
+
+    .section{
+      padding:60px;
+      border-top:1px solid rgba(255,255,255,0.05);
+    }
+
+    .sectionTitle{
+      font-size:40px;
+      margin-bottom:40px;
+      color:#ff1b1b;
+      text-shadow:0 0 20px rgba(255,0,0,0.4);
+    }
+
+    .features{
+      display:grid;
+      grid-template-columns:repeat(auto-fit,minmax(280px,1fr));
+      gap:25px;
+    }
+
+    .feature{
+      background:#0b0b0b;
+      border:1px solid rgba(255,255,255,0.06);
+      border-radius:25px;
+      padding:30px;
+      transition:0.3s;
+      position:relative;
+      overflow:hidden;
+    }
+
+    .feature::before{
+      content:"";
+      position:absolute;
+      width:200px;
+      height:200px;
+      background:red;
+      filter:blur(100px);
+      opacity:0;
+      top:-100px;
+      right:-100px;
+      transition:0.4s;
+    }
+
+    .feature:hover::before{
+      opacity:0.15;
+    }
+
+    .feature:hover{
+      border-color:red;
+      transform:translateY(-8px);
+      box-shadow:0 0 35px rgba(255,0,0,0.18);
+    }
+
+    .feature h3{
+      color:#ff1b1b;
+      margin-bottom:15px;
+      font-size:24px;
+    }
+
+    .feature p{
+      color:#a3a3a3;
+      line-height:1.7;
+      font-size:15px;
+    }
+
+    .games{
+      display:flex;
+      flex-wrap:wrap;
+      gap:15px;
+    }
+
+    .game{
+      padding:15px 25px;
+      border-radius:15px;
+      background:#111;
+      border:1px solid rgba(255,0,0,0.15);
+      color:#ff3b3b;
+      transition:0.3s;
+    }
+
+    .game:hover{
+      transform:scale(1.05);
+      border-color:red;
+      box-shadow:0 0 20px rgba(255,0,0,0.2);
+    }
+
+    .footer{
+      text-align:center;
+      padding:40px;
+      color:#666;
+      border-top:1px solid rgba(255,255,255,0.05);
+      font-size:14px;
+    }
+
+    @media(max-width:1000px){
+      .heroGrid{
+        grid-template-columns:1fr;
+      }
+
+      .heroText h2{
+        font-size:45px;
+      }
+    }
+
+    @media(max-width:700px){
+      .hero,
+      .section{
+        padding:35px 25px;
+      }
+
+      .title h1{
+        font-size:34px;
+      }
+
+      .heroText h2{
+        font-size:34px;
+      }
+
+      .buttons{
+        flex-direction:column;
+      }
+
+      .btn{
+        width:100%;
+        text-align:center;
+      }
+
+      .stats{
+        grid-template-columns:1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+
+<div class="grid"></div>
+
+<div class="container">
+  <div class="panel">
+
+    <div class="hero">
+
+      <div class="topbar">
+        <div class="brand">
+          <div class="logoBox">⚡</div>
+
+          <div class="title">
+            <h1>CAOS OPTIMIZEITOR</h1>
+            <p>V7 ULTIMATE • CYBERPUNK EDITION</p>
+          </div>
+        </div>
+
+        <div class="online">
+          ● SYSTEM ONLINE
+        </div>
+      </div>
+
+      <div class="heroGrid">
+
+        <div class="heroText">
+          <h2>
+            FPS BOOST <span>EXTREMO</span><br>
+            PARA WINDOWS 10/11
+          </h2>
+
+          <p>
+            Otimização automática gamer com limpeza profunda,
+            redução de input delay, network boost,
+            cleaner avançado, presets para jogos e
+            interface cyberpunk profissional.
+          </p>
+
+          <div class="buttons">
+            <a class="btn downloadBtn" href="CAOS_OPTIMIZEITOR.zip" download>
+              ⬇ DOWNLOAD NOW
+            </a>
+
+            <a class="btn discordBtn" href="#">
+              💬 DISCORD
+            </a>
+          </div>
+        </div>
+
+        <div class="stats">
+
+          <div class="stat">
+            <h3>10+</h3>
+            <p>BOOSTERS</p>
+          </div>
+
+          <div class="stat">
+            <h3>50+</h3>
+            <p>FUNÇÕES</p>
+          </div>
+
+          <div class="stat">
+            <h3>1 CLICK</h3>
+            <p>OTIMIZAÇÃO</p>
+          </div>
+
+          <div class="stat">
+            <h3>V7</h3>
+            <p>ULTIMATE</p>
+          </div>
+
+        </div>
+
+      </div>
+
+    </div>
+
+    <div class="section">
+      <h2 class="sectionTitle">⚡ FEATURES</h2>
+
+      <div class="features">
+
+        <div class="feature">
+          <h3>FPS BOOST</h3>
+          <p>
+            Otimizações avançadas para reduzir stutter,
+            melhorar estabilidade e aumentar performance em jogos.
+          </p>
+        </div>
+
+        <div class="feature">
+          <h3>LOW INPUT DELAY</h3>
+          <p>
+            Ajustes gamer focados em resposta rápida,
+            menor latência e gameplay mais fluido.
+          </p>
+        </div>
+
+        <div class="feature">
+          <h3>DEEP CLEANER</h3>
+          <p>
+            Limpeza automática de cache, temporários,
+            logs antigos e arquivos inúteis.
+          </p>
+        </div>
+
+        <div class="feature">
+          <h3>NETWORK BOOST</h3>
+          <p>
+            Flush DNS, reset Winsock,
+            otimização TCP e melhorias de rede gamer.
+          </p>
+        </div>
+
+        <div class="feature">
+          <h3>GAMER MODE</h3>
+          <p>
+            Prioridade máxima para jogos,
+            modo desempenho extremo e otimizações automáticas.
+          </p>
+        </div>
+
+        <div class="feature">
+          <h3>CYBERPUNK UI</h3>
+          <p>
+            Interface neon vermelha,
+            visual futurista e launcher estilizado.
+          </p>
+        </div>
+
+      </div>
+    </div>
+
+    <div class="section">
+      <h2 class="sectionTitle">🎮 SUPPORTED GAMES</h2>
+
+      <div class="games">
+        <div class="game">FiveM</div>
+        <div class="game">Valorant</div>
+        <div class="game">Fortnite</div>
+        <div class="game">CS2</div>
+        <div class="game">Roblox</div>
+        <div class="game">Minecraft</div>
+        <div class="game">Warzone</div>
+        <div class="game">League of Legends</div>
+        <div class="game">Rocket League</div>
+        <div class="game">Apex Legends</div>
+        <div class="game">Rust</div>
+        <div class="game">GTA V</div>
+      </div>
+    </div>
+
+    <div class="section">
+      <h2 class="sectionTitle">🛡 SAFE & STABLE</h2>
+
+      <div class="features">
+
+        <div class="feature">
+          <h3>✔ WINDOWS 10/11</h3>
+          <p>
+            Compatibilidade total com sistemas modernos da Microsoft.
+          </p>
+        </div>
+
+        <div class="feature">
+          <h3>✔ RESTORE POINT</h3>
+          <p>
+            Sistema automático de ponto de restauração.
+          </p>
+        </div>
+
+        <div class="feature">
+          <h3>✔ REVERSIBLE</h3>
+          <p>
+            Possibilidade de restaurar configurações padrão.
+          </p>
+        </div>
+
+      </div>
+    </div>
+
+    <div class="footer">
+      © 2026 CAOS OPTIMIZEITOR — CYBERPUNK PERFORMANCE SYSTEM
+    </div>
+
+  </div>
+</div>
+
+</body>
+</html>
